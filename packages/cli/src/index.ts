@@ -1,12 +1,5 @@
 import { Command } from "commander"; //commander helps you build CLI tools
-
-type TelegramResponse = {
-  ok: boolean;
-  result?: {
-    message_id?: number;
-  };
-  description?: string;
-};
+import { sendTelegramMessage, messageInputSchema } from "sendkit-core";
 
 const program = new Command(); //create a new CLI application
 
@@ -38,34 +31,18 @@ program
       process.exit(1);
     }
 
-    const response = await fetch(
-      `https://api.telegram.org/bot${token}/sendMessage`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          chat_id: chatId,
-          text: message,
-        }),
-      },
-    );
-    //parse the response from telegram API as telegramResponse type
-    const data = (await response.json()) as TelegramResponse;
-    //add a guard clause in case if something goes wrong
-    if (!response.ok || !data.ok) {
-      const detail = data.description || response.statusText;
-      console.log(`Telegram API request Failed: ${detail}`);
+    try {
+      const result = await sendTelegramMessage({
+        botToken: token,
+        chatId,
+        text: message,
+      });
+      console.log(`Sent telegram message to chat ${result.chatId}`);
+      console.log(`Telegram message ID :${result.messageId}`);
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      console.error(`Telegram API request failed: ${detail}`);
       process.exit(1);
-    }
-
-    //extract the message id from the response and log it to the console
-    const messageId = data.result?.message_id;
-
-    console.log(`Sent telegram message to: ${chatId}`);
-    if (messageId !== undefined) {
-      console.log(`Telegram message ID: ${messageId} `);
     }
   });
 //parseAsync reads the arguments , find the command and execute the action associated with that command

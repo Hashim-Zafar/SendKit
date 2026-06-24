@@ -2,7 +2,8 @@
   "name": "sendkit",
   "version": "0.0.0",
   "dependencies": {
-    "commander": "^15.0.0"
+    "commander": "^15.0.0",
+    "sendkit-core": "workspace:*"
   },
   "private": true,
   "type": "module"
